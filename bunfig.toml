@@ -1,0 +1,3 @@
+[test]
+# don't pick up scripts/template/index.test.ts
+root = "src"

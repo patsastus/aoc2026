@@ -1,0 +1,18 @@
+{
+  "name": "aoc2026",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "new": "bun scripts/new.ts",
+    "fetch": "bun scripts/fetch.ts",
+    "solve": "bun scripts/solve.ts",
+    "viz": "bun scripts/viz.ts",
+    "export": "bun scripts/export.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@types/bun": "~1.3",
+    "typescript": "^7.0.2"
+  }
+}

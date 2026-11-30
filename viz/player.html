@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AoC Visualizer</title>
+    <link rel="stylesheet" href="./player.css" />
+  </head>
+  <body>
+    <header>
+      <span id="title">AoC</span>
+      <select id="part" aria-label="Part"></select>
+      <div class="buttons">
+        <button id="first" title="First frame (Home)">⏮</button>
+        <button id="prev" title="Previous frame (←)">◀</button>
+        <button id="play" title="Play / pause (Space)">▶</button>
+        <button id="next" title="Next frame (→)">▶|</button>
+        <button id="last" title="Last frame (End)">⏭</button>
+      </div>
+      <input id="scrub" type="range" min="0" value="0" aria-label="Frame" />
+      <span id="counter" class="mono"></span>
+      <label class="speed">
+        <span id="fpsLabel" class="mono">30 fps</span>
+        <input id="fps" type="range" min="1" max="600" value="30" aria-label="Frames per second" />
+      </label>
+      <span id="answer" class="mono"></span>
+    </header>
+    <div id="label" class="mono"></div>
+    <canvas id="canvas"></canvas>
+    <footer class="mono">
+      space play · ←/→ step (shift ×10) · home/end · wheel zoom · drag pan · 0 reset view
+    </footer>
+    <script type="module" src="./player.ts"></script>
+  </body>
+</html>

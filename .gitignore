@@ -1,0 +1,9 @@
+node_modules/
+.viz/
+
+# AoC asks that puzzle inputs (and puzzle text) are not published
+src/days/*/input*.txt
+src/days/*/example*.txt
+src/days/*/examples/
+# ...except the bundled demo maze, which is made up
+!src/days/00/*.txt
