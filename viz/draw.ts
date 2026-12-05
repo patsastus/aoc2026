@@ -137,12 +137,15 @@ export function drawShape(ctx: Ctx, v: View, s: Shape) {
       ctx.stroke();
       break;
     }
-    case "text":
+    case "text": {
+      const px = s.world ? s.size * scale : s.size;
+      if (px < 4) break; // world-sized text zoomed out too far to read
       ctx.fillStyle = s.color;
-      ctx.font = `${s.size}px ui-monospace, monospace`;
+      ctx.font = `${px}px ui-monospace, monospace`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       ctx.fillText(s.text, sx(s.x), sy(s.y));
       break;
+    }
   }
 }

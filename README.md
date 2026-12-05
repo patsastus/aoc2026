@@ -55,7 +55,7 @@ Outside `bun run viz`, solutions get `noopViz`, so all recording calls do nothin
 | `points(ps, {color, size})` | dots (size in screen px) |
 | `lines([[a, b], ...], {color, width})` | separate line segments |
 | `path(ps, {color, width, closed})` | a polyline; add 0.5 to run through cell centers |
-| `text(str, at, {color, size})` | a label in world coordinates |
+| `text(str, at, {color, size, world})` | a label in world coordinates; `size` is screen px, or world units with `world: true` (scales with zoom) |
 
 `viz.add(...)` is for drawings that only grow, like a traced path or a flood fill. Shapes passed to it stay on screen from the next frame onward, so each frame only carries what changed instead of a full copy of everything so far. It is never skipped: shapes added between frames that `--every` or the frame cap drop are carried into the next kept frame.
 
