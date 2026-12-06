@@ -59,8 +59,13 @@ export function path(
   };
 }
 
-/** A text label anchored at world coordinates. `size` is in screen pixels. */
-export function text(t: string, at: Pt, opts: { color?: string; size?: number } = {}): Shape {
+/**
+ * A text label anchored (top-left) at world coordinates. `size` is in screen pixels,
+ * or in world units with `world: true`, e.g. numbers that have to fit inside cells.
+ */
+export function text(t: string, at: Pt, opts: { color?: string; size?: number; world?: boolean } = {}): Shape {
   const [x, y] = vec(at);
-  return { kind: "text", text: t, x, y, color: opts.color ?? "#e6edf3", size: opts.size ?? 12 };
+  const s: Shape = { kind: "text", text: t, x, y, color: opts.color ?? "#e6edf3", size: opts.size ?? 12 };
+  if (opts.world) s.world = true;
+  return s;
 }

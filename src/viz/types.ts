@@ -27,7 +27,17 @@ export type Shape =
   | { kind: "points"; points: Vec[]; color: string; size: number }
   | { kind: "lines"; segments: Segment[]; color: string; width: number }
   | { kind: "path"; points: Vec[]; color: string; width: number; closed: boolean }
-  | { kind: "text"; text: string; x: number; y: number; color: string; size: number };
+  | {
+      kind: "text";
+      text: string;
+      x: number;
+      y: number;
+      color: string;
+      /** screen pixels, or world units when `world` is set */
+      size: number;
+      /** size the text in world units, so it scales with zoom like the shapes around it */
+      world?: boolean;
+    };
 
 export interface Frame {
   label?: string;
