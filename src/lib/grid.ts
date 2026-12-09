@@ -11,6 +11,10 @@ export const DIRS8: readonly Pos[] = [...DIRS4, [1, -1], [1, 1], [-1, 1], [-1, -
 export const key = (x: number, y: number) => `${x},${y}`;
 export const unkey = (k: string): Pos => k.split(",").map(Number) as Pos;
 
+//Pos helpers
+export const add = (a: Pos, b: Pos): Pos => [a[0] + b[0], a[1] + b[1]];
+export const sub = (a: Pos, b: Pos): Pos => [a[0] - b[0], a[1] - b[1]];
+
 export class Grid {
   readonly cells: string[][];
   readonly width: number;
@@ -42,6 +46,16 @@ export class Grid {
       const x = this.cells[y]!.indexOf(c);
       if (x !== -1) return [x, y];
     }
+  }
+
+  findAll(c: string): Pos[] {
+    let result = new Array<Pos>();
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        if (this.cells[y]![x] === c) result.push([x, y]);
+      }
+    }
+    return result;
   }
 
   *neighbors(x: number, y: number, dirs: readonly Pos[] = DIRS4): Generator<Pos> {
