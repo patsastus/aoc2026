@@ -1,7 +1,7 @@
 // Day 09
 import { lines } from "@/lib/input";
 import { noopViz, type Viz } from "@/viz";
-import { add,sub,  key, Grid, DIRS4, type Pos, unkey } from "@/lib/grid";
+import { add, sub,  key, Grid, DIRS4, type Pos, unkey } from "@/lib/grid";
 
 type Junction = [Pos, Pos];
 const [N, E, S, W] = DIRS4 as [Pos, Pos, Pos, Pos]
@@ -107,7 +107,7 @@ function loopLength(g: Grid, p: Pos): number | undefined{
 type Node = [pos: string, back: Pos, options: Pos[]];
 
 //check cutoff empties every NUM path lengths
-const NUM = 10;
+const NUM = 2;
 
 // true if placing at p (walk heading to head) can't lead to a full loop
 function badPlacement(g: Grid, path: Node[], p: Pos, head: Pos, empties: number): boolean {
