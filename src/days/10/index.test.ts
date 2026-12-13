@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { part1, part2 } from ".";
 
 // Paste the puzzle example into example.txt and fill in the expected answers.
-const expected: { part1?: string | number; part2?: string | number } = {};
+const expected: { part1?: string | number; part2?: string | number } = {part1: "48384", part2: "11424"};
 
 const example = (await Bun.file(`${import.meta.dir}/example.txt`).text().catch(() => "")).trim();
 
