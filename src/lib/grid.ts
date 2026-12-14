@@ -68,4 +68,22 @@ export class Grid {
   toString(): string {
     return this.cells.map((r) => r.join("")).join("\n");
   }
+
+  id(a: Pos): number{
+    return a[1] * this.width + a[0];
+  }
+
+  pairID(a: Pos, b: Pos): number {
+    return this.id(a) * this.height * this.width + this.id(b);
+  }
+
+  unID(id: number): Pos {
+    return [id % this.width, Math.floor(id / this.width)];
+  }
+
+  unPair(id: number): [Pos, Pos] {
+    const N = this.height * this.width;
+    return [this.unID(Math.floor(id / N)), this.unID(id % N)];
+  }
+
 }

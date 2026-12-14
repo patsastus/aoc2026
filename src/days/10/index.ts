@@ -1,13 +1,13 @@
 // Day 10
 import { blocks } from "@/lib/input";
 import { noopViz, type Viz } from "@/viz";
-import { type Pos, Grid, keyP, add, DIRS4 } from "@/lib/grid";
+import { type Pos, Grid, keyP, add, DIRS4, sub } from "@/lib/grid";
 
 function parse(s: string): Grid[] {
   return blocks(s).map((s) => new Grid(s.join("\n")));
 }
 
-function shortest(start: Pos, g: Grid, safe: Set<string>): number {
+function shortest(start: Pos, g: Grid, safe: Set<string>): [number, Pos|undefined] {
   let dists = new Map([[keyP(start), 0]]);
   const next = (p: Pos): Pos[] =>
     [...g.neighbors(...p)]
@@ -18,13 +18,13 @@ function shortest(start: Pos, g: Grid, safe: Set<string>): number {
     let curr = queue[i]!;
     if (safe.has(keyP(curr))) {
       safe.delete(keyP(curr));
-      return dists.get(keyP(curr))!;
+      return [dists.get(keyP(curr))!, curr];
     }
     const n = next(curr);
     n.forEach((p) => dists.set(keyP(p), dists.get(keyP(curr))! + 1));
     queue.push(...n);
   }
-  return -1;
+  return [-1, undefined];
 }
 
 function sumShortest(g: Grid): number {
@@ -32,7 +32,7 @@ function sumShortest(g: Grid): number {
     g.findAll("@"),
     new Set(g.findAll("S").map((p) => keyP(p))),
   ];
-  return robots.reduce((acc, robot) => acc + shortest(robot, g, safes), 0);
+  return robots.reduce((acc, robot) => acc + shortest(robot, g, safes)[0], 0);
 }
 
 export function part1(input: string, viz: Viz = noopViz) {
@@ -117,62 +117,130 @@ function printOrders(path: Node[]) {
   }
 }
 
-function minStepsLeft(robots: Pos[], width: number, distances: number[]): number{
-  return robots.reduce((acc, r) => (distances[r[1] * width + r[0]]! > acc) ? distances[r[1] * width + r[0]]! : acc, 0);
+function minStepsLeft(
+  robots: Pos[],
+  width: number,
+  distances: number[],
+): number {
+  return robots.reduce(
+    (acc, r) =>
+      distances[r[1] * width + r[0]]! > acc
+        ? distances[r[1] * width + r[0]]!
+        : acc,
+    0,
+  );
+}
+
+function prevStep(g: Grid, pos: Pos, dir: Pos): Pos[]{
+  let result: Pos[] = [];
+  const [prev, next] = [sub(pos, dir), add(pos,dir)];
+  if (g.get(...prev) !== "#") result.push(prev); //got here by moving from prev to pos
+  if (g.get(...next) === "#") result.push(pos); //stayed here by running into wall at next
+  return result;
+}
+
+function pairTable(g: Grid, safeA: Pos, safeB: Pos): Map<number, number>{
+  let result = new Map<number, number>();
+  let idx = g.pairID(safeA, safeB);
+  result.set(idx, 0);
+  let queue = [idx];
+  for (let i = 0; i < queue.length; i++){
+    const c = queue[i]!;
+    const dist = result.get(c)!;
+    const [pA, pB] = g.unPair(c);
+    for (const d of DIRS4) {
+      const [prevA, prevB] = [prevStep(g, pA, d), prevStep(g, pB, d)];
+      if (prevA.length === 0 || prevB.length === 0) continue;
+      const newPairs = prevA.flatMap(one => prevB.map(two => g.pairID(one, two))).filter(p => !result.has(p));
+      newPairs.forEach(p => {
+        result.set(p, dist + 1);
+        queue.push(p);
+      });
+    }
+  }
+  return result;
+}
+
+type PairTable = { i: number, j: number, dists: Map<number, number> };
+
+function minPairSteps(robots: Pos[], pairTable: PairTable[], g: Grid): number {
+  let best = 0;
+  for (const pair of pairTable) {
+    const key = g.pairID(robots[pair.i]!, robots[pair.j]!);
+    if (!pair.dists.has(key)) return Infinity;
+    const d = pair.dists.get(key)!;
+    best = (d > best) ? d : best;
+  }
+  return best;
+}
+
+function buildPairs(g: Grid, safes: Pos[]): PairTable[]{
+  let result: PairTable[] = [];
+  for (let i = 0; i < safes.length; i++){
+    for (let j = i + 1; j < safes.length; j++){
+      result.push({ i: i, j: j, dists: pairTable(g, safes[i]!, safes[j]!) });
+    }
+  }
+  return result;
 }
 
 function tryBroadcast(g: Grid, distances: number[]): number {
   let robots = g.findAll("@");
-  const id = (col: number, row: number) => row * g.width + col;
-  let comms: Node[] = [];
+  const s = new Set(g.findAll("S").map(keyP));
+  let safes = robots.map(r => shortest(r, g, s)[1]);
+  if (safes.some(p => p === undefined)) return Infinity;
+  let pairs: PairTable[] = buildPairs(g, safes.filter(p => p !== undefined));
+  let limit = minPairSteps(robots, pairs, g);
   //helper to list directions in order of improvement
   const orderDirs = () => {
     const evals = DIRS4.map((d) =>
       robots
-        .map((r) => evaluateMove(id(...r), id(...add(r, d)), distances))
+        .map((r) => evaluateMove(g.id(r), g.id(add(r, d)), distances))
         .reduce((acc, v) => acc + v, 0),
     );
     return DIRS4.toSorted(
       (a: Pos, b: Pos) => evals[DIRS4.indexOf(b)]! - evals[DIRS4.indexOf(a)]!,
     );
   };
-  comms.push({ robots: robots, options: orderDirs() });
-  let best = Infinity;
-  let visited = new Map<string, number>();
-  while (comms.length > 0) {
-    if (comms.length === 0) return 0;
-    let temp = comms.at(-1)!;
-    robots = temp.robots;
-    if (temp.options.length > 0) {
-      const d = temp.options.shift()!;
-      robots = move(robots, d, g);
-      const key = robots.map(keyP).join("|");
-      if (visited.has(key)) {
-        if (visited.get(key)! <= comms.length) {
-          robots = temp.robots;
-          continue;
-        } else {
+  while (true) {
+    console.log(limit);
+    let comms: Node[] = [];
+    robots = g.findAll("@");
+    comms.push({ robots: robots, options: orderDirs() });
+    let visited = new Map<string, number>([[robots.map(keyP).join("|"), 1]]);
+    let nextLimit = Infinity; //what was the smallest path + minMovesLeft seen, that's the next attempt
+    while (comms.length > 0) {
+      let temp = comms.at(-1)!;
+      robots = temp.robots;
+      if (temp.options.length > 0) {
+        const d = temp.options.shift()!;
+        robots = move(robots, d, g);
+        const key = robots.map(keyP).join("|");
+        const cond = visited.has(key);
+        if (!cond || visited.get(key)! > comms.length) {
           comms.push({ robots: robots, options: orderDirs() });
           visited.set(key, comms.length);
+        } else if (cond && visited.get(key)! <= comms.length) {
+          robots = temp.robots;
+          continue;
+        }
+        const minSteps = minPairSteps(robots, pairs, g);
+        if (comms.length + minSteps > limit) {
+          nextLimit =
+            comms.length + minSteps < nextLimit
+              ? comms.length + minSteps
+              : nextLimit;
+          comms.pop();
+        } else if (allSafe(g, robots)) {
+          return comms.length - 1;
         }
       } else {
-        comms.push({ robots: robots, options: orderDirs() });
-        visited.set(key, comms.length);
-      }
-      if (comms.length + minStepsLeft(robots, g.width, distances) > best) {
-        comms.pop();
-      } else if (allSafe(g, robots)) {
-        const dist = comms.length - 1;
-        best = dist < best ? dist : best;
-        console.log(best);
         comms.pop();
       }
-    } else {
-      comms.pop();
     }
+    limit = nextLimit;
   }
-  console.log(" ");
-  return best;
+  return 0;
 }
 
 export function part2(input: string, viz: Viz = noopViz) {
@@ -181,6 +249,7 @@ export function part2(input: string, viz: Viz = noopViz) {
   let result: number[] = [];
   for (let i = 0; i < grids.length; i++) {
     result.push(tryBroadcast(grids[i]!, distances[i]!));
+    console.log("");
   }
   return result.reduce((acc, g) => acc * g, 1);
 }
