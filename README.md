@@ -1,6 +1,6 @@
 # Advent of Code 2026
 
-TypeScript solutions for [Advent of Code](https://adventofcode.com/), run with [Bun](https://bun.sh), with an optional browser visualizer for any solution.
+TypeScript solutions for [Advent of Code](https://adventofcode.com/), run with [Bun](https://bun.sh), with an optional browser visualizer for any solution. See exported visualizations for most days [here](https://patsastus.github.io/aoc2026/)
 
 ## Setup
 
