@@ -11,21 +11,27 @@
       h2 { color: #ffff66; font-weight: normal; font-size: 1.1rem; margin: 2rem 0 0.5rem; }
       a { color: #009900; }
       video { width: 100%; height: auto; background: #000; }
+      .writeup { line-height: 1.5; margin: 0 0 1rem; }
+      .writeup:empty { display: none; }
     </style>
   </head>
   <body>
     <h1>Advent of Code 2026 visualizations</h1>
+    <p>I once again took part in Advent of Code this year, and once again used this opportunity to deepen my knowledge in a new language: TypeScript this year. Also to not abdicate all of my thinking work, I limited myself to my own human brain and hands for the solutions to the problems. But since we are still living in 2026, couldn't leave the agents without anything to do: I made a framework for getting a days puzzle and testing my solutions, and once I solved things, I used an agentic approach to add visualizations of what was happening (if I found the solution interesting enough. There's only so much interest I have in visualizing a simple search)</p>
     <p>Solutions and renderer: <a href="https://github.com/patsastus/aoc2026">github.com/patsastus/aoc2026</a></p>
     <section>
       <h2>Day 2</h2>
+      <div class="writeup" id="day02-writeup">The task was as follows: you're given an infintely repeating color sequence, and a sequence of colors. To "take" a color, you move along the sequence to the next instance of the wanted color. In part 1 on the left, you take the colors in the sequence they're given in the input. In part 2, you instead reorder the colors so you maximize the length. Both parts synchronized in one file to illustrate the difference. </div>
       <video src="day02.mp4" controls muted playsinline preload="metadata"></video>
     </section>
     <section>
       <h2>Day 3 · Part 2</h2>
+      <div class="writeup" id="day03-writeup">The task this day was finding squares on a grid. Part 1 was with squares imited to horizontal/vertical walls, part 2 allowed any orientation. So only showing part 2, since it also contains the solution to part 1. Algorithm: treat each filled spot on the grid as the potential top-left corner of a square, and iterate through possible squares, checking if the other 3 corners are filled or not. Procedure shown for first 3 spots on the grid, then only found squares are drawn.</div>
       <video src="day03-part2.mp4" controls muted playsinline preload="metadata"></video>
     </section>
     <section>
       <h2>Day 4 · Part 1</h2>
+      <div class="writeup" id="day04-writeup">The task was to find the shortest pattern that matches a given input if repeated, with white meaning an undefined color (anything is allowed). For part 1, procedure is visualized: start with an empty pattern, and move along the input, filling in a color if the pattern is white at the corresponding spot, or stopping and retrying with a longer pattern if a conflict happens. Part 2 is simply treating input as one long sequence to match, instead of many short ones.For part 2, markers also show where in the pattern and input conflicts happened, and the farthest point along the input the algorithm got at that point.</div>
       <video src="day04-part1.mp4" controls muted playsinline preload="metadata"></video>
     </section>
     <section>
@@ -34,6 +40,7 @@
     </section>
     <section>
       <h2>Day 5 · Part 1</h2>
+      <div class="writeup" id="day05-writeup">The task was about displaying numbers: input was a set of operators. For part 1, the question was which numbers are reachabe if starting from 0 by applying up to three button presses. For part 2, the question was given as many button presses as wanted, which numbers are displayable, with the restriction that any result that would go above 9999 instead was a no-op. What's visualized: the operations filling in spots on the number grid.</div>
       <video src="day05-part1.mp4" controls muted playsinline preload="metadata"></video>
     </section>
     <section>
@@ -42,6 +49,7 @@
     </section>
     <section>
       <h2>Day 6 · Part 1</h2>
+      <div class="writeup" id="day06-writeup">The task was finding things out about a square grid, where nodes and their neighbors are named in input. For part 1, the question was which node was the cener of the grid: rather than placing a grid, I calculated the maximum distance to another node for each node, figuring that the center will be the one minimizing that value. For part 2, the question was to flip and rotate the given grid so 3 nodes matched preset locations. Rather than doing rotation and flipping, I worked out from the three given locations, calculating possible legal positions for each node by using trilateration: nodes can have 1-N legal positions. I can then place all nodes with only one legal position, update remaning legal positions, and repeat to fill out the whole grid.</div>
       <video src="day06-part1.mp4" controls muted playsinline preload="metadata"></video>
     </section>
     <section>
@@ -50,6 +58,7 @@
     </section>
     <section>
       <h2>Day 7 · Part 1</h2>
+      <div class="writeup" id="day07-writeup">The task was finding locations of certain special nodes, given input of node locations that were either absolute, set offset from another node, or the midway point between two other nodes. For part 1, I simply looped over the input placing nodes that I was able, until all easily definable nodes were placed. For part 2, some linear algebra was required: each remaining unused rule of the input was turned into an equation, and then implemented Gauss-Jordan elimination to resolve positions of more nodes.</div>
       <video src="day07-part1.mp4" controls muted playsinline preload="metadata"></video>
     </section>
     <section>
@@ -58,6 +67,7 @@
     </section>
     <section>
       <h2>Day 8 · Part 1</h2>
+      <div class="writeup" id="day08-writeup">The task was about making a password by using a seed, that is algorithmically extended by copying parts of the existing seed to the end of it, and you're given a starting point and length of password. For part 1, starting point is small enough that it's easiest to just grow the seed string long enough to contain the password. For part 2, the starting point is increased by 10^14, so a different solution had to be found, as reusing part 1 would have required about 500TB of RAM. Because the seed is grown algorithmically, we can work out which step of the algorithm created a certain index, which means we can work recursively until we find the correct letter of the password. </div>
       <video src="day08-part1.mp4" controls muted playsinline preload="metadata"></video>
     </section>
     <section>
@@ -66,6 +76,7 @@
     </section>
     <section>
       <h2>Day 9 · Part 1</h2>
+      <div class="writeup" id="day09-writeup">The task was about filling in a path on a grid. For part 1, fill in a spot with only possible path section, until al unambiguous places have been filled. For part 2, the task was to fill in the rest so that a single loop is formed. I ended up with probably the worst solution on my part for this AoC: just try and backtrack if a conflict is found. An approach handling the open edges, rather than open slots on the board, would by all accounts hav ebeen much better. </div>
       <video src="day09-part1.mp4" controls muted playsinline preload="metadata"></video>
     </section>
     <section>
@@ -74,14 +85,17 @@
     </section>
     <section>
       <h2>Day 10 · Part 2</h2>
+      <div class="writeup" id="day10-writeup">The task was about leading robots to safety. Part 1 was a simple pathfinding, for part 2 you had to send the same command to all robots at once, and still lead them all to safety. This required some more sophisticated approach than part 1. For me, it was first calculating pair-wise positions that can reach their respective safeties with some number of moves. I then took the worst such distance to safety as a starting limit of commands, and then work upwards if I ran into an impossible state. Not the most elegant solution, but it's mine.</div>
       <video src="day10-part2.mp4" controls muted playsinline preload="metadata"></video>
     </section>
     <section>
       <h2>Day 11 · Part 2</h2>
+      <div class="writeup" id="day11-writeup">The task was about performing simple numerical operations on a register: shift a value, mirror it around some point, and optional conditional whether the command should run. Part 1 was simple, just run the given input. For part 2, the problem was reversed: given a certain output, find from how many starting states could we have ended in this output. To solve this, I used ranges of numbers: a conditional splits a range in two, while shifts and mirrors simpy mutate a range. Once I had split and mutated the ranges, I combined any overlapping ranges, keeping track of the count of how many combinations had led to that range. </div>
       <video src="day11-part2.mp4" controls muted playsinline preload="metadata"></video>
     </section>
     <section>
       <h2>Day 12 · Part 1</h2>
+      <div class="writeup" id="day12-writeup">The task was to find the distance through heavily recursive map: 36 rooms of size 19x19 are described, each by a mundane map consisting of open and blocked spots, and a recursive map, where each spot is another room. Given 8 levels of recursion are required, this seemed quite intimidating as a pathfinding task, so a lot of time was spent inspecting the input, and I finally found that the input was very constrained: each recursive map could be simplified to a 4x4 matrix of distances between sides, and each rooms recursive representation was self-similar to it's mundane one. That meant that it was possible to reduce each room to a 4x4 matrix, and use that to build the next level of recursion. In the visualization, each room is represented by a simple line graph, where sides are connected with a line colored by the length between the sides.</div>
       <video src="day12-part1.mp4" controls muted playsinline preload="metadata"></video>
     </section>
   </body>
